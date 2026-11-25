@@ -12,11 +12,15 @@ import {
   MapPin,
   MapPinned,
   MessageCircle,
+  Pause,
   Phone,
+  Play,
   Plus,
   Sparkles,
   Star,
   Upload,
+  Volume2,
+  VolumeX,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -452,94 +456,239 @@ function OwnerSection() {
 }
 
 function VideoSection() {
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const inlineVideoRef = useRef<HTMLVideoElement>(null);
+  const lightboxVideoRef = useRef<HTMLVideoElement>(null);
   const [hasError, setHasError] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
+  const [volume, setVolume] = useState(1);
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const videoSrc = shopContent.storeVideo ? normalizeSrc(shopContent.storeVideo) : null;
+  const poster = shopContent.storyImage ? normalizeSrc(shopContent.storyImage) : null;
+
+  const baseVideoProps = {
+    src: videoSrc,
+    loop: true,
+    playsInline: true,
+    autoPlay: true,
+    preload: "metadata" as const,
+    poster,
+  };
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    const handlePlay = () => setIsPlaying(true);
-    const handlePause = () => setIsPlaying(false);
-    const handleError = () => setHasError(true);
-
-    video.addEventListener("play", handlePlay);
-    video.addEventListener("pause", handlePause);
-    video.addEventListener("error", handleError);
-
-    // Attempt autoplay when section is visible or browser permits
-    const attemptAutoplay = () => {
-      const playPromise = video.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          // Autoplay was prevented, user can click to play
-          video.muted = true;
-        });
-      }
+    const setup = (video: HTMLVideoElement | null) => {
+      if (!video) return;
+      video.muted = true;
+      const handlePlay = () => setIsPlaying(!video.paused);
+      const handlePause = () => setIsPlaying(!video.paused);
+      const handleError = () => setHasError(true);
+      const handleVolumeChange = () => setVolume(video.volume);
+      video.addEventListener("play", handlePlay);
+      video.addEventListener("pause", handlePause);
+      video.addEventListener("error", handleError);
+      video.addEventListener("volumechange", handleVolumeChange);
+      return () => {
+        video.removeEventListener("play", handlePlay);
+        video.removeEventListener("pause", handlePause);
+        video.removeEventListener("error", handleError);
+        video.removeEventListener("volumechange", handleVolumeChange);
+      };
     };
-
-    // Try autoplay immediately
-    attemptAutoplay();
-
-    // Also try when video is loaded
-    video.addEventListener("canplay", attemptAutoplay, { once: true });
-
+    const unloadInline = setup(inlineVideoRef.current);
+    const unloadLightbox = setup(lightboxVideoRef.current);
     return () => {
-      video.removeEventListener("play", handlePlay);
-      video.removeEventListener("pause", handlePause);
-      video.removeEventListener("error", handleError);
-      video.removeEventListener("canplay", attemptAutoplay);
+      unloadInline?.();
+      unloadLightbox?.();
     };
   }, []);
 
-  return (
-    <section className="premium-video-section" aria-labelledby="video-heading">
-      <div className="section-wrap">
-        <div className="video-header">
-          <span className="section-kicker">EXPERIENCE IR RAMADURAGA</span>
-          <h2 className="section-heading" id="video-heading">
-            A CLOSER LOOK AT OUR SHOWROOM
-          </h2>
-          <p className="video-subtext">A closer look at our showroom and collections.</p>
-        </div>
+  useEffect(() => {
+    if (!isExpanded || !videoSrc) return;
+    const video = lightboxVideoRef.current;
+    if (!video) return;
+    video.muted = isMuted;
+    video.volume = volume;
+    const p = video.play();
+    if (p !== undefined) p.catch(() => {});
+  }, [isExpanded, isMuted, volume, videoSrc]);
 
-        <div className="video-player-wrapper">
-          {shopContent.storeVideo ? (
-            <>
-              {!hasError && (
-                <video
-                  ref={videoRef}
-                  className="store-video"
-                  src={normalizeSrc(shopContent.storeVideo)}
-                  controls
-                  playsInline
-                  loop
-                  muted
-                  autoPlay
-                  preload="metadata"
-                  poster={normalizeSrc(shopContent.storyImage)}
-                  aria-label="IR RAMADURAGA showroom video tour"
-                />
-              )}
-              {hasError && (
-                <div className="video-placeholder" role="img" aria-label="Store video placeholder">
-                  <CirclePlay aria-hidden="true" />
-                  <p>Showroom Video</p>
-                  <span>Video could not be loaded. Please check the video file.</span>
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="video-placeholder" role="img" aria-label="Store video placeholder">
-              <CirclePlay aria-hidden="true" />
-              <p>Showroom Video</p>
-              <span>Add the owner-supplied video to complete this section.</span>
-            </div>
-          )}
+  const togglePlay = () => {
+    const video = isExpanded ? lightboxVideoRef.current : inlineVideoRef.current;
+    if (!video) return;
+    if (video.paused) video.play();
+    else video.pause();
+  };
+
+  const toggleMute = () => {
+    setIsMuted((prev) => {
+      const next = !prev;
+      const video = isExpanded ? lightboxVideoRef.current : inlineVideoRef.current;
+      if (video) video.muted = next;
+      return next;
+    });
+  };
+
+  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const v = parseFloat(e.target.value);
+    setVolume(v);
+    const video = lightboxVideoRef.current;
+    if (video) {
+      video.muted = v === 0;
+      video.volume = v;
+    }
+  };
+
+  const closeExpanded = () => {
+    setIsExpanded(false);
+    const video = lightboxVideoRef.current;
+    if (video) {
+      video.pause();
+      video.muted = true;
+    }
+  };
+
+  return (
+    <>
+      <section className="premium-video-section" aria-labelledby="video-heading">
+        <div className="section-wrap">
+          <div className="video-header">
+            <span className="section-kicker">EXPERIENCE IR RAMADURAGA</span>
+            <h2 className="section-heading" id="video-heading">
+              A CLOSER LOOK AT OUR SHOWROOM
+            </h2>
+            <p className="video-subtext">A closer look at our showroom and collections.</p>
+          </div>
+
+          <div className="video-player-wrapper" role="region" aria-label="Showroom video">
+            {videoSrc ? (
+              <>
+                {!hasError && (
+                  <>
+                    <video
+                      ref={inlineVideoRef}
+                      className="store-video"
+                      {...baseVideoProps}
+                      muted
+                      aria-label="IR RAMADURAGA showroom video tour"
+                      onClick={() => setIsExpanded(true)}
+                    />
+                    {!isPlaying && (
+                      <button
+                        type="button"
+                        className="video-play-overlay"
+                        aria-label="Play showroom video"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          togglePlay();
+                        }}
+                      >
+                        <Play size={44} strokeWidth={2.5} />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="video-mute-toggle"
+                      aria-label={isMuted ? "Enable sound" : "Disable sound"}
+                      title={isMuted ? "Enable sound" : "Disable sound"}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleMute();
+                      }}
+                    >
+                      {isMuted ? <VolumeX size={20} strokeWidth={2.5} /> : <Volume2 size={20} strokeWidth={2.5} />}
+                    </button>
+                    <span className="video-expand-hint">Tap video to expand</span>
+                  </>
+                )}
+                {hasError && (
+                  <div className="video-placeholder" role="img" aria-label="Store video placeholder">
+                    <CirclePlay aria-hidden="true" />
+                    <p>Showroom Video</p>
+                    <span>Video could not be loaded. Please check the video file.</span>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="video-placeholder" role="img" aria-label="Store video placeholder">
+                <CirclePlay aria-hidden="true" />
+                <p>Showroom Video</p>
+                <span>Add the owner-supplied video to complete this section.</span>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      {isExpanded && videoSrc && !hasError && (
+        <div
+          className="video-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Expanded showroom video"
+        >
+          <div className="video-lightbox-backdrop" onClick={closeExpanded} />
+          <div className="video-lightbox-content" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="video-lightbox-close"
+              aria-label="Close video"
+              onClick={(e) => {
+                e.stopPropagation();
+                closeExpanded();
+              }}
+            >
+              <X size={30} strokeWidth={2.5} />
+            </button>
+            <div className="video-lightbox-wrapper">
+              <video
+                ref={lightboxVideoRef}
+                className="lightbox-video"
+                {...baseVideoProps}
+                muted={isMuted}
+                aria-label="IR RAMADURAGA showroom video tour"
+                onClick={togglePlay}
+              />
+              <div className="video-lightbox-controls">
+                <button
+                  type="button"
+                  className="video-lightbox-play-pause"
+                  aria-label={isPlaying ? "Pause" : "Play"}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    togglePlay();
+                  }}
+                >
+                  {isPlaying ? <Pause size={32} strokeWidth={2.5} /> : <Play size={32} strokeWidth={2.5} />}
+                </button>
+                <button
+                  type="button"
+                  className="video-lightbox-mute"
+                  aria-label={isMuted ? "Unmute" : "Mute"}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleMute();
+                  }}
+                >
+                  {isMuted ? <VolumeX size={24} strokeWidth={2.5} /> : <Volume2 size={24} strokeWidth={2.5} />}
+                </button>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.1"
+                  value={volume}
+                  className="video-lightbox-volume"
+                  onChange={handleVolumeChange}
+                  aria-label="Volume"
+                />
+              </div>
+              <p className="video-lightbox-hint">Sound enabled after interaction • Tap anywhere to close</p>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 

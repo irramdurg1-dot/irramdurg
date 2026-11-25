@@ -201,7 +201,7 @@ export const shopContent = {
   storyText:
     "Established over five decades ago in the heart of Mudhol, IR RAMADURAGA has been the trusted destination for families seeking authentic traditional clothing. What began as a modest textile shop has grown into a landmark showroom, woven into the fabric of generations. Every saree, every suit, every fabric that leaves our showroom carries the promise of quality that has defined us since day one.",
   owner: { name: "BADSHA RAMDURG", description: "", image: "/images/owner irr.jpeg" },
-  storeVideo: "/images/videos/Store-tour.mp4",
+  storeVideo: "/assets/videos/store-tour.mp4",
   footerDescription:
     "Traditional clothing and textiles in Mudhol, Karnataka. Five decades of trust, quality, and generations served.",
   departmentContacts: [

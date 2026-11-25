@@ -81,14 +81,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "IR RAMADURAGA | Sarees & Clothing in Mudhol" },
+      { title: "IR RAMADURAGA | Premium Clothing Store" },
       {
         name: "description",
         content:
           "Explore IR RAMADURAGA, a traditional clothing catalogue in Mudhol, Karnataka, with 50+ years of trust.",
       },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "IR RAMADURAGA | Sarees & Clothing in Mudhol" },
+      { property: "og:title", content: "IR RAMADURAGA | Premium Clothing Store" },
       {
         property: "og:description",
         content:
@@ -96,14 +95,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.ico", type: "image/x-icon", sizes: "any" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.png", type: "image/png", sizes: "32x32" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/site.webmanifest" },
     ],
   }),
   shellComponent: RootShell,
