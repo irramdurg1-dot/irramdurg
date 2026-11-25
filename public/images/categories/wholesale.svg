@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+  <defs>
+    <radialGradient id="wholeBg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#805624"/>
+      <stop offset="60%" stop-color="#54330f"/>
+      <stop offset="100%" stop-color="#2d1904"/>
+    </radialGradient>
+    <linearGradient id="goldAcc6" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe699"/>
+      <stop offset="50%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#a87f08"/>
+    </linearGradient>
+  </defs>
+  <!-- Background Circle -->
+  <circle cx="100" cy="100" r="100" fill="url(#wholeBg)"/>
+  <!-- Inner Ring -->
+  <circle cx="100" cy="100" r="92" fill="none" stroke="url(#goldAcc6)" stroke-width="2" stroke-dasharray="4 2"/>
+  <circle cx="100" cy="100" r="88" fill="none" stroke="url(#goldAcc6)" stroke-width="1" opacity="0.6"/>
+  <!-- Wholesale Fabric Stacks / Bales & Rolls -->
+  <!-- Bottom Stack (Fabric Roll / Bundle) -->
+  <rect x="52" y="122" width="96" height="22" rx="4" fill="#693e11" stroke="url(#goldAcc6)" stroke-width="1.5"/>
+  <path d="M52,133 L148,133" stroke="url(#goldAcc6)" stroke-width="1" stroke-dasharray="4 2"/>
+  <!-- Middle Stack -->
+  <rect x="58" y="96" width="84" height="22" rx="4" fill="#804d16" stroke="url(#goldAcc6)" stroke-width="1.5"/>
+  <path d="M58,107 L142,107" stroke="url(#goldAcc6)" stroke-width="1" stroke-dasharray="4 2"/>
+  <!-- Top Stack -->
+  <rect x="66" y="70" width="68" height="22" rx="4" fill="#9e601c" stroke="url(#goldAcc6)" stroke-width="1.5"/>
+  <path d="M66,81 L134,81" stroke="url(#goldAcc6)" stroke-width="1" stroke-dasharray="4 2"/>
+  <!-- Tied Ribbon / Wholesale Quality Seal -->
+  <rect x="96" y="65" width="8" height="84" fill="url(#goldAcc6)"/>
+  <polygon points="100,50 93,65 107,65" fill="url(#goldAcc6)"/>
+  <circle cx="100" cy="55" r="4" fill="#422507"/>
+  <!-- Text Label -->
+  <text x="100" y="172" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" font-weight="bold" fill="#fff1c2" letter-spacing="1.5">WHOLESALE</text>
+</svg>

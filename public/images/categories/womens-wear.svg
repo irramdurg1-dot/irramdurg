@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+  <defs>
+    <radialGradient id="womenBg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#2d6a59"/>
+      <stop offset="60%" stop-color="#184236"/>
+      <stop offset="100%" stop-color="#0b241c"/>
+    </radialGradient>
+    <linearGradient id="goldAcc2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe28a"/>
+      <stop offset="50%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#aa820a"/>
+    </linearGradient>
+  </defs>
+  <!-- Background Circle -->
+  <circle cx="100" cy="100" r="100" fill="url(#womenBg)"/>
+  <!-- Inner Ring -->
+  <circle cx="100" cy="100" r="92" fill="none" stroke="url(#goldAcc2)" stroke-width="2" stroke-dasharray="4 2"/>
+  <circle cx="100" cy="100" r="88" fill="none" stroke="url(#goldAcc2)" stroke-width="1" opacity="0.6"/>
+  <!-- Lehenga / Anarkali Flared Dress Silhouette -->
+  <!-- Bodice -->
+  <path d="M85,55 L115,55 L122,88 L78,88 Z" fill="#205344" stroke="url(#goldAcc2)" stroke-width="1.5"/>
+  <!-- Sweetheart / V-Neckline -->
+  <path d="M85,55 Q100,68 115,55" fill="none" stroke="url(#goldAcc2)" stroke-width="2"/>
+  <!-- Flared Skirt -->
+  <path d="M78,88 Q50,140 45,152 Q100,160 155,152 Q150,140 122,88 Z" fill="#286352" stroke="url(#goldAcc2)" stroke-width="1.5"/>
+  <!-- Skirt Embellishments / Kali Lines -->
+  <line x1="100" y1="88" x2="100" y2="155" stroke="url(#goldAcc2)" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <line x1="88" y1="88" x2="72" y2="153" stroke="url(#goldAcc2)" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <line x1="112" y1="88" x2="128" y2="153" stroke="url(#goldAcc2)" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <!-- Zari Border at hem -->
+  <path d="M48,145 Q100,154 152,145" fill="none" stroke="url(#goldAcc2)" stroke-width="4"/>
+  <!-- Dupatta Drape across shoulder -->
+  <path d="M74,62 C65,85 60,120 54,148 C58,150 64,148 68,125 C72,105 78,80 84,65 Z" fill="url(#goldAcc2)" opacity="0.85"/>
+  <!-- Text Label -->
+  <text x="100" y="172" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" font-weight="bold" fill="#fff1c2" letter-spacing="1.5">WOMEN'S WEAR</text>
+</svg>

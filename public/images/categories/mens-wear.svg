@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+  <defs>
+    <radialGradient id="mensBg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#2a3f68"/>
+      <stop offset="60%" stop-color="#142240"/>
+      <stop offset="100%" stop-color="#0a1224"/>
+    </radialGradient>
+    <linearGradient id="goldAcc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe28a"/>
+      <stop offset="50%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#aa820a"/>
+    </linearGradient>
+  </defs>
+  <!-- Background Circle -->
+  <circle cx="100" cy="100" r="100" fill="url(#mensBg)"/>
+  <!-- Inner Ring -->
+  <circle cx="100" cy="100" r="92" fill="none" stroke="url(#goldAcc)" stroke-width="2" stroke-dasharray="4 2"/>
+  <circle cx="100" cy="100" r="88" fill="none" stroke="url(#goldAcc)" stroke-width="1" opacity="0.6"/>
+  <!-- Kurta / Sherwani silhouette -->
+  <!-- Collar / Mandarin Collar -->
+  <path d="M85,55 C90,48 110,48 115,55 L124,62 C114,68 86,68 76,62 Z" fill="url(#goldAcc)"/>
+  <path d="M92,52 L108,52 L106,60 L94,60 Z" fill="#142240"/>
+  <!-- Shoulders & Coat -->
+  <path d="M52,90 L76,62 L124,62 L148,90 L140,155 L60,155 Z" fill="#1c2d52" stroke="url(#goldAcc)" stroke-width="1.5"/>
+  <!-- Placket / Front Buttons -->
+  <rect x="96" y="60" width="8" height="75" fill="url(#goldAcc)" rx="2"/>
+  <circle cx="100" cy="72" r="2" fill="#0a1224"/>
+  <circle cx="100" cy="84" r="2" fill="#0a1224"/>
+  <circle cx="100" cy="96" r="2" fill="#0a1224"/>
+  <circle cx="100" cy="108" r="2" fill="#0a1224"/>
+  <circle cx="100" cy="120" r="2" fill="#0a1224"/>
+  <!-- Pocket Square -->
+  <path d="M116,88 L130,88 L130,90 L116,90 Z" fill="url(#goldAcc)"/>
+  <polygon points="120,88 123,80 126,88" fill="#c42b3b"/>
+  <!-- Text Label -->
+  <text x="100" y="172" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" font-weight="bold" fill="#fff1c2" letter-spacing="1.5">MEN'S WEAR</text>
+</svg>

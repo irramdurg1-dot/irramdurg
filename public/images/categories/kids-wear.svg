@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+  <defs>
+    <radialGradient id="kidsBg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#d96a32"/>
+      <stop offset="60%" stop-color="#9e4318"/>
+      <stop offset="100%" stop-color="#592109"/>
+    </radialGradient>
+    <linearGradient id="goldAcc3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe699"/>
+      <stop offset="50%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#a87f08"/>
+    </linearGradient>
+  </defs>
+  <!-- Background Circle -->
+  <circle cx="100" cy="100" r="100" fill="url(#kidsBg)"/>
+  <!-- Inner Ring -->
+  <circle cx="100" cy="100" r="92" fill="none" stroke="url(#goldAcc3)" stroke-width="2" stroke-dasharray="4 2"/>
+  <circle cx="100" cy="100" r="88" fill="none" stroke="url(#goldAcc3)" stroke-width="1" opacity="0.6"/>
+  <!-- Festive Ethnic Kids Wear / Kurta & Dhoti / Pattu Pavada -->
+  <!-- Festive Jacket / Waistcoat -->
+  <path d="M72,65 L128,65 L135,115 L65,115 Z" fill="#b84d18" stroke="url(#goldAcc3)" stroke-width="1.8"/>
+  <path d="M85,65 L100,85 L115,65" fill="none" stroke="url(#goldAcc3)" stroke-width="2"/>
+  <path d="M100,85 L100,115" stroke="url(#goldAcc3)" stroke-width="2"/>
+  <!-- Buttons -->
+  <circle cx="100" cy="93" r="2.5" fill="url(#goldAcc3)"/>
+  <circle cx="100" cy="104" r="2.5" fill="url(#goldAcc3)"/>
+  <!-- Lower Skirt / Dhoti Folds -->
+  <path d="M68,115 L132,115 L142,148 Q100,154 58,148 Z" fill="#8c330f" stroke="url(#goldAcc3)" stroke-width="1.5"/>
+  <line x1="84" y1="115" x2="80" y2="149" stroke="url(#goldAcc3)" stroke-width="1.2"/>
+  <line x1="100" y1="115" x2="100" y2="152" stroke="url(#goldAcc3)" stroke-width="1.2"/>
+  <line x1="116" y1="115" x2="120" y2="149" stroke="url(#goldAcc3)" stroke-width="1.2"/>
+  <!-- Playful Festive Sparkles -->
+  <circle cx="60" cy="75" r="3" fill="url(#goldAcc3)"/>
+  <circle cx="140" cy="75" r="3" fill="url(#goldAcc3)"/>
+  <circle cx="55" cy="125" r="2.5" fill="url(#goldAcc3)"/>
+  <circle cx="145" cy="125" r="2.5" fill="url(#goldAcc3)"/>
+  <!-- Text Label -->
+  <text x="100" y="172" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" font-weight="bold" fill="#fff1c2" letter-spacing="1.5">KIDS WEAR</text>
+</svg>
