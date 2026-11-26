@@ -24,6 +24,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { useRouter } from "@tanstack/react-router";
 
 import { Button } from "@/components/ui/button";
 import { catalogueCategories, heroSlides, shopContent, type Collection } from "@/data/catalogue";
@@ -1092,6 +1093,7 @@ export const Route = createFileRoute("/")({
 });
 
 export function CatalogueHome() {
+  const router = useRouter();
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("sarees");
   const galleryRef = useRef<HTMLElement>(null);
   const topNavRef = useRef<HTMLDivElement>(null);
@@ -1105,44 +1107,12 @@ export function CatalogueHome() {
 
   const handleSelectCategory = (id: string) => {
     if (!catalogueCategories.some((category) => category.id === id)) return;
-    if (window.location.hash !== `#category/${id}`) {
-      window.history.pushState({ categoryId: id }, "", `#category/${id}`);
-    }
-    setSelectedCategoryId(id);
+    router.navigate({ to: `/category/${id}` });
   };
 
   const handleBackHome = () => {
-    window.history.pushState({ categoryId: "sarees" }, "", "#category/sarees");
-    setSelectedCategoryId("sarees");
-    const home = document.getElementById("home");
-    if (typeof home?.scrollIntoView === "function") {
-      home.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    router.navigate({ to: "/" });
   };
-
-  useEffect(() => {
-    const syncCategoryFromHistory = () => {
-      const match = window.location.hash.match(/^#category\/([a-z-]+)$/);
-      const categoryId = match?.[1] ?? null;
-      setSelectedCategoryId(
-        categoryId && catalogueCategories.some((category) => category.id === categoryId)
-          ? categoryId
-          : "sarees",
-      );
-    };
-
-    syncCategoryFromHistory();
-    window.addEventListener("popstate", syncCategoryFromHistory);
-    return () => window.removeEventListener("popstate", syncCategoryFromHistory);
-  }, []);
-
-  // Set initial URL to sarees category if no category hash exists
-  useEffect(() => {
-    const hash = window.location.hash;
-    if (!hash || hash === "#home") {
-      window.history.replaceState({ categoryId: "sarees" }, "", "#category/sarees");
-    }
-  }, []);
 
   useEffect(() => {
     if (isInitialLoadRef.current) {
