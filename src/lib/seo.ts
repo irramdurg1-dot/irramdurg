@@ -1,6 +1,6 @@
 import { catalogueCategories, shopContent, type CatalogueCategory } from "@/data/catalogue";
 
-export const SITE_URL = "https://irramdurg.com";
+export const SITE_URL = "https://www.irramdurgtexttiles.com";
 
 export const SEO_DEFAULTS = {
   siteName: "IR RAMDURG ",

@@ -2,7 +2,7 @@ User-agent: *
 Allow: /
 
 # Sitemap
-Sitemap: https://irramdurg.com/sitemap.xml
+Sitemap: https://www.irramdurgtexttiles.com/sitemap.xml
 
 # Disallow admin and private areas
 Disallow: /admin/
@@ -16,4 +16,4 @@ Disallow: /.git/
 Crawl-delay: 10
 
 # Host
-Host: https://irramdurg.com
+Host: https://www.irramdurgtexttiles.com

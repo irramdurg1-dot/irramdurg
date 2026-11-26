@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { catalogueCategories } from "@/data/catalogue";
 import { SITE_URL } from "@/lib/seo";
 
-export const Route = createFileRoute("/sitemap/xml")({
+export const Route = createFileRoute("/sitemap.xml")({
   head: () => ({
     links: [],
     meta: [],
@@ -10,8 +10,6 @@ export const Route = createFileRoute("/sitemap/xml")({
   loader: () => {
     const staticUrls = [
       { url: SITE_URL, changefreq: "daily", priority: 1.0 },
-      { url: `${SITE_URL}/#about`, changefreq: "monthly", priority: 0.8 },
-      { url: `${SITE_URL}/#contact`, changefreq: "monthly", priority: 0.8 },
     ];
 
     const categoryUrls = catalogueCategories.map((category) => ({
