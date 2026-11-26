@@ -1,14 +1,19 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
 User-agent: *
 Allow: /
+
+# Sitemap
+Sitemap: https://irramdurg.com/sitemap.xml
+
+# Disallow admin and private areas
+Disallow: /admin/
+Disallow: /api/
+Disallow: /_/
+Disallow: /.well-known/
+Disallow: /node_modules/
+Disallow: /.git/
+
+# Crawl-delay for respectful crawling
+Crawl-delay: 10
+
+# Host
+Host: https://irramdurg.com

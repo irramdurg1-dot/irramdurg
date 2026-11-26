@@ -27,14 +27,24 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { catalogueCategories, heroSlides, shopContent, type Collection } from "@/data/catalogue";
+import { SITE_URL, getHomepageSEO, generateBreadcrumbSchema, generateProductSchema } from "@/lib/seo";
+
+function JsonLd({ data }: { data: object }) {
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+    />
+  );
+}
 
 function BrandWordmark({ heading = false }: { heading?: boolean }) {
   const NameTag = heading ? "h1" : "span";
 
   return (
-    <div className="brand-wordmark" aria-label="IR RAMADURAGA">
+    <div className="brand-wordmark" aria-label="IR RAMDURG ">
       <div className="brand-wordmark-copy">
-        <NameTag className="brand-wordmark-name">IR RAMADURAGA</NameTag>
+        <NameTag className="brand-wordmark-name">IR RAMDURG </NameTag>
         <span className="brand-wordmark-location">MUDHOL • KARNATAKA</span>
         <span className="brand-wordmark-tagline">Tradition • Quality • Trust</span>
       </div>
@@ -295,66 +305,104 @@ function CollectionGallery({
         ]
       : [{ group: "all", label: "", collections }];
 
+  // Build breadcrumbs for this category
+  const breadcrumbs = generateBreadcrumbSchema([
+    { name: "Home", url: SITE_URL },
+    { name: selectedCategory.name, url: `${SITE_URL}/category/${selectedCategory.id}` },
+  ]);
+
+  // Build Product schema for each collection
+  const productSchemas = groupedCollections.flatMap((group) =>
+    group.collections.map((collection) =>
+      generateProductSchema({
+        name: collection.name,
+        image: collection.image ? normalizeSrc(collection.image) : `${SITE_URL}/images/storefront.png`,
+        brand: shopContent.showroomName,
+        description: collection.description || `Explore ${collection.name} at ${shopContent.showroomName}, Mudhol.`,
+        url: `${SITE_URL}/category/${selectedCategory.id}/collection/${collection.id}`,
+      })
+    )
+  );
+
   return (
-    <section
-      className="premium-collection-gallery"
-      key={selectedCategory.id}
-      ref={galleryRef}
-      aria-label={`${selectedCategory.name} collection`}
-    >
-      <div className="section-wrap">
-        <div className="gallery-header">
-          <span className="section-kicker">FEATURED COLLECTION</span>
-          <h2 className="section-heading">{selectedCategory.name.toUpperCase()}</h2>
-        </div>
-
-        {groupedCollections.map((group) => (
-          <div key={group.group} className="collection-group">
-            {group.label && <h3 className="collection-group-label">{group.label}</h3>}
-            <div className="collection-grid" role="list">
-              {group.collections.map((collection: Collection) => (
-                <article key={collection.id} className="collection-card" role="listitem">
-                  <div className="collection-card-media">
-                    {collection.image ? (
-                      <img
-                        src={normalizeSrc(collection.image)}
-                        alt={collection.name}
-                        className="collection-card-image"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="collection-image-placeholder">
-                        <div className="placeholder-content">
-                          <Upload className="placeholder-icon" aria-hidden="true" />
-                          <span className="placeholder-text">Add Photo</span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  <div className="collection-card-info">
-                    <h3 className="collection-card-name">{collection.name}</h3>
-                    {collection.description && (
-                      <p className="collection-card-description">{collection.description}</p>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
+    <>
+      <JsonLd data={breadcrumbs} />
+      {productSchemas.map((schema, index) => (
+        <JsonLd key={`product-${index}`} data={schema} />
+      ))}
+      <section
+        className="premium-collection-gallery"
+        key={selectedCategory.id}
+        ref={galleryRef}
+        aria-label={`${selectedCategory.name} collection`}
+      >
+        <div className="section-wrap">
+          <div className="gallery-header">
+            <span className="section-kicker">FEATURED COLLECTION</span>
+            <h2 className="section-heading">{selectedCategory.name.toUpperCase()}</h2>
           </div>
-        ))}
 
-        <div className="gallery-footer">
-          <Button
-            type="button"
-            variant="outline"
-            className="category-back-home"
-            onClick={onBackHome}
-          >
-            Back to Categories
-          </Button>
+          {groupedCollections.map((group) => (
+            <div key={group.group} className="collection-group">
+              {group.label && <h3 className="collection-group-label">{group.label}</h3>}
+              <div className="collection-grid" role="list">
+                {group.collections.map((collection: Collection) => (
+                  <article
+                    key={collection.id}
+                    className="collection-card"
+                    role="listitem"
+                    itemScope
+                    itemType="https://schema.org/Product"
+                  >
+                    <div className="collection-card-media">
+                      {collection.image ? (
+                        <img
+                          src={normalizeSrc(collection.image)}
+                          alt={collection.name}
+                          className="collection-card-image"
+                          loading="lazy"
+                          itemProp="image"
+                        />
+                      ) : (
+                        <div className="collection-image-placeholder">
+                          <div className="placeholder-content">
+                            <Upload className="placeholder-icon" aria-hidden="true" />
+                            <span className="placeholder-text">Add Photo</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <div className="collection-card-info">
+                      <h3 className="collection-card-name" itemProp="name">
+                        {collection.name}
+                      </h3>
+                      {collection.description && (
+                        <p className="collection-card-description" itemProp="description">
+                          {collection.description}
+                        </p>
+                      )}
+                      <meta itemProp="brand" content={shopContent.showroomName} />
+                      <meta itemProp="url" content={`${SITE_URL}/category/${selectedCategory.id}/collection/${collection.id}`} />
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          <div className="gallery-footer">
+            <Button
+              type="button"
+              variant="outline"
+              className="category-back-home"
+              onClick={onBackHome}
+            >
+              Back to Categories
+            </Button>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 
@@ -367,7 +415,7 @@ function BrandStorySection() {
             <div className="story-image-wrapper">
               <PhotoSlot
                 src={shopContent.storyImage}
-                label="IR RAMADURAGA showroom"
+                label="IR RAMDURG  showroom"
                 index={0}
                 variantClass="story-photo-slot"
               />
@@ -553,7 +601,7 @@ function VideoSection() {
       <section className="premium-video-section" aria-labelledby="video-heading">
         <div className="section-wrap">
           <div className="video-header">
-            <span className="section-kicker">EXPERIENCE IR RAMADURAGA</span>
+            <span className="section-kicker">EXPERIENCE IR RAMDURG </span>
             <h2 className="section-heading" id="video-heading">
               A CLOSER LOOK AT OUR SHOWROOM
             </h2>
@@ -570,7 +618,7 @@ function VideoSection() {
                       className="store-video"
                       {...baseVideoProps}
                       muted
-                      aria-label="IR RAMADURAGA showroom video tour"
+                      aria-label="IR RAMDURG  showroom video tour"
                       onClick={() => setIsExpanded(true)}
                     />
                     {!isPlaying && (
@@ -646,7 +694,7 @@ function VideoSection() {
                 className="lightbox-video"
                 {...baseVideoProps}
                 muted={isMuted}
-                aria-label="IR RAMADURAGA showroom video tour"
+                aria-label="IR RAMDURG  showroom video tour"
                 onClick={togglePlay}
               />
               <div className="video-lightbox-controls">
@@ -745,7 +793,7 @@ function ShowroomVisitSection() {
             <div className="visit-showroom-image">
               <PhotoSlot
                 src={shopContent.storyImage}
-                label="IR RAMADURAGA TEXTILES showroom"
+                label="IR RAMDURG TEXTTILES showroom"
                 index={1}
                 variantClass="visit-store-image"
               />
@@ -771,7 +819,7 @@ function ShowroomVisitSection() {
             <iframe
               className="visit-map-embed"
               src={shopContent.mapsEmbed}
-              title="Map showing IR RAMADURAGA TEXTILES in Mudhol"
+              title="Map showing IR RAMDURG TEXTTILES in Mudhol"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               allowFullScreen
@@ -796,13 +844,13 @@ function PremiumFooter() {
 
             <div className="footer-social-section">
               <h3 className="footer-follow-heading">FOLLOW US</h3>
-              <div className="footer-social" aria-label="Follow IR RAMADURAGA">
+              <div className="footer-social" aria-label="Follow IR RAMDURG ">
                 <a
                   className="social-link social-instagram"
                   href={shopContent.socialMedia.instagram}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label="Follow IR RAMADURAGA on Instagram"
+                  aria-label="Follow IR RAMDURG  on Instagram"
                 >
                   <Instagram aria-hidden="true" />
                 </a>
@@ -812,7 +860,7 @@ function PremiumFooter() {
                     href={shopContent.socialMedia.facebook}
                     target="_blank"
                     rel="noreferrer"
-                    aria-label="Follow IR RAMADURAGA on Facebook"
+                    aria-label="Follow IR RAMDURG  on Facebook"
                   >
                     <Facebook aria-hidden="true" />
                   </a>
@@ -822,7 +870,7 @@ function PremiumFooter() {
                   href={`https://wa.me/${shopContent.departmentContacts[0].phone}?text=${encodeURIComponent(shopContent.departmentContacts[0].whatsappMessage)}`}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label="Contact IR RAMADURAGA on WhatsApp"
+                  aria-label="Contact IR RAMDURG  on WhatsApp"
                 >
                   <MessageCircle aria-hidden="true" />
                 </a>
@@ -921,7 +969,7 @@ function PremiumFooter() {
 
         <div className="footer-bottom">
           <p className="copyright">
-            © {new Date().getFullYear()} IR RAMADURAGA TEXTILES • {shopContent.location}
+            © {new Date().getFullYear()} IR RAMDURG TEXTTILES • {shopContent.location}
           </p>
           <a className="footer-top-link" href="#home" aria-label="Back to top">
             <ArrowUp aria-hidden="true" />
@@ -1007,33 +1055,49 @@ function FloatingContactDock() {
 }
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "IR RAMADURAGA | Premium Traditional Clothing in Mudhol" },
-      {
-        name: "description",
-        content:
-          "Discover premium sarees, menswear, womenswear, kidswear and shirting at IR RAMADURAGA in Mudhol, Karnataka. A traditional showroom backed by 50+ years of trust.",
-      },
-      { property: "og:title", content: "IR RAMADURAGA | Premium Traditional Clothing in Mudhol" },
-      {
-        property: "og:description",
-        content:
-          "Discover premium sarees, menswear, womenswear, kidswear and shirting at IR RAMADURAGA in Mudhol, Karnataka. A traditional showroom backed by 50+ years of trust.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => {
+    const seo = getHomepageSEO();
+    const breadcrumbs = generateBreadcrumbSchema([
+      { name: "Home", url: SITE_URL },
+    ]);
+
+    return {
+      title: seo.title,
+      meta: [
+        { name: "description", content: seo.description },
+        { name: "keywords", content: seo.keywords.join(", ") },
+        { property: "og:title", content: seo.title },
+        { property: "og:description", content: seo.description },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: seo.canonicalUrl },
+        { property: "og:image", content: seo.ogImage },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: seo.title },
+        { name: "twitter:description", content: seo.description },
+        { name: "twitter:image", content: seo.ogImage },
+        { name: "robots", content: "index, follow" },
+      ],
+      links: [
+        { rel: "canonical", href: seo.canonicalUrl },
+      ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          innerHTML: JSON.stringify(breadcrumbs),
+        },
+      ],
+    };
+  },
   component: CatalogueHome,
 });
 
 export function CatalogueHome() {
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>("sarees");
   const galleryRef = useRef<HTMLElement>(null);
   const topNavRef = useRef<HTMLDivElement>(null);
   const bottomNavRef = useRef<HTMLDivElement>(null);
   const hasSelectedCategoryRef = useRef(false);
+  const isInitialLoadRef = useRef(true);
 
   const selectedCategory = catalogueCategories.find(
     (category) => category.id === selectedCategoryId,
@@ -1048,8 +1112,8 @@ export function CatalogueHome() {
   };
 
   const handleBackHome = () => {
-    window.history.pushState({ categoryId: null }, "", "#home");
-    setSelectedCategoryId(null);
+    window.history.pushState({ categoryId: "sarees" }, "", "#category/sarees");
+    setSelectedCategoryId("sarees");
     const home = document.getElementById("home");
     if (typeof home?.scrollIntoView === "function") {
       home.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1063,7 +1127,7 @@ export function CatalogueHome() {
       setSelectedCategoryId(
         categoryId && catalogueCategories.some((category) => category.id === categoryId)
           ? categoryId
-          : null,
+          : "sarees",
       );
     };
 
@@ -1072,11 +1136,17 @@ export function CatalogueHome() {
     return () => window.removeEventListener("popstate", syncCategoryFromHistory);
   }, []);
 
+  // Set initial URL to sarees category if no category hash exists
   useEffect(() => {
-    if (!selectedCategoryId) return;
+    const hash = window.location.hash;
+    if (!hash || hash === "#home") {
+      window.history.replaceState({ categoryId: "sarees" }, "", "#category/sarees");
+    }
+  }, []);
 
-    if (!hasSelectedCategoryRef.current) {
-      hasSelectedCategoryRef.current = true;
+  useEffect(() => {
+    if (isInitialLoadRef.current) {
+      isInitialLoadRef.current = false;
       return;
     }
 
@@ -1095,7 +1165,7 @@ export function CatalogueHome() {
 
   return (
     <div className="site-shell" id="home">
-      <header className="premium-header" aria-label="IR RAMADURAGA Header">
+      <header className="premium-header" aria-label="IR RAMDURG  Header">
         <div className="top-announcement-bar">
           <span className="announcement-sparkle" aria-hidden="true">
             ✦

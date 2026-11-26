@@ -10,7 +10,7 @@ afterEach(() => {
   window.history.replaceState({}, "", "/");
 });
 
-describe("IR RAMADURAGA catalogue", () => {
+describe("IR RAMDURG  catalogue", () => {
   it("starts with no gallery selected", () => {
     render(<CatalogueHome />);
 
@@ -88,7 +88,7 @@ describe("IR RAMADURAGA catalogue", () => {
   it("uses the configured Instagram URL and leaves Facebook without a fake URL", () => {
     render(<CatalogueHome />);
 
-    const instagram = screen.getByRole("link", { name: "Follow IR RAMADURAGA on Instagram" });
+    const instagram = screen.getByRole("link", { name: "Follow IR RAMDURG  on Instagram" });
     expect(instagram).toHaveAttribute("href", "https://www.instagram.com/irramdurg/");
     expect(instagram).toHaveAttribute("target", "_blank");
     expect(
@@ -137,7 +137,7 @@ describe("IR RAMADURAGA catalogue", () => {
       expect(link).toHaveAttribute("href", shopContent.mapsDestination);
       expect(link).toHaveAttribute("target", "_blank");
     });
-    expect(screen.getByTitle("Map showing IR RAMADURAGA TEXTILES in Mudhol")).toHaveAttribute(
+    expect(screen.getByTitle("Map showing IR RAMDURG TEXTTILES in Mudhol")).toHaveAttribute(
       "src",
       shopContent.mapsEmbed,
     );

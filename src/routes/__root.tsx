@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { SITE_URL, generateOrganizationSchema, generateWebSiteSchema, generateLocalBusinessSchema } from "@/lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -73,37 +74,46 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+function JsonLd({ data }: { data: object }) {
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+    />
+  );
+}
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "IR RAMADURAGA | Premium Clothing Store" },
-      {
-        name: "description",
-        content:
-          "Explore IR RAMADURAGA, a traditional clothing catalogue in Mudhol, Karnataka, with 50+ years of trust.",
-      },
-      { property: "og:title", content: "IR RAMADURAGA | Premium Clothing Store" },
-      {
-        property: "og:description",
-        content:
-          "Explore IR RAMADURAGA, a traditional clothing catalogue in Mudhol, Karnataka, with 50+ years of trust.",
-      },
+      { name: "theme-color", content: "#571321" },
+      { property: "og:site_name", content: "IR RAMDURG " },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
+      { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico?v=2", type: "image/x-icon" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=2" },
       { rel: "manifest", href: "/site.webmanifest?v=2" },
+      { rel: "canonical", href: SITE_URL },
+      { rel: "sitemap", href: `${SITE_URL}/sitemap.xml` },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        innerHTML: JSON.stringify(generateOrganizationSchema()),
+      },
+      {
+        type: "application/ld+json",
+        innerHTML: JSON.stringify(generateWebSiteSchema()),
+      },
+      {
+        type: "application/ld+json",
+        innerHTML: JSON.stringify(generateLocalBusinessSchema()),
+      },
     ],
   }),
   shellComponent: RootShell,
