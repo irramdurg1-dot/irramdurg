@@ -11,22 +11,32 @@ afterEach(() => {
 });
 
 describe("IR RAMDURG  catalogue", () => {
-  it("starts with no gallery selected", () => {
+  it("shows the Sarees gallery by default on the homepage", () => {
+    const homeUrl = window.location.href;
     render(<CatalogueHome />);
 
     const navigation = document.querySelector("#categories");
     const storyHeading = screen.getByRole("heading", { name: "OUR STORY" });
     expect(navigation).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: /product gallery/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Sarees collection" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Sarees$/i })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(window.location.href).toBe(homeUrl);
     expect(
       navigation!.compareDocumentPosition(storyHeading) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 
   it.each(catalogueCategories)("opens only the $name gallery", (category) => {
+    const homeUrl = window.location.href;
     render(<CatalogueHome />);
 
-    fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${category.name}$`, "i") }));
+    const categoryButton = screen.getByRole("button", {
+      name: new RegExp(`^${category.name}$`, "i"),
+    });
+    fireEvent.click(categoryButton);
 
     const gallery = screen.getByRole("region", {
       name: `${category.name} collection`,
@@ -34,8 +44,10 @@ describe("IR RAMDURG  catalogue", () => {
     expect(
       screen.getByRole("heading", { name: `${category.name.toUpperCase()}` }),
     ).toBeInTheDocument();
+    expect(within(gallery).getAllByRole("listitem")).toHaveLength(6);
     expect(screen.getAllByRole("region", { name: /collection/i })).toHaveLength(2); // hero slider + gallery
-    expect(window.location.hash).toBe(`#category/${category.id}`);
+    expect(categoryButton).toHaveAttribute("aria-pressed", "true");
+    expect(window.location.href).toBe(homeUrl);
   });
 
   it.each(catalogueCategories)("filters image paths to the $name folder", (category) => {
@@ -49,26 +61,27 @@ describe("IR RAMDURG  catalogue", () => {
   });
 
   it("replaces the previous gallery when another category is selected", () => {
+    const homeUrl = window.location.href;
     render(<CatalogueHome />);
 
     fireEvent.click(screen.getByRole("button", { name: /^Sarees$/i }));
     fireEvent.click(screen.getByRole("button", { name: /^Mens Wear$/i }));
 
-    expect(screen.queryByRole("heading", { name: "SAREES" })).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "MENS WEAR" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Sarees collection" })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Mens Wear collection" })).toBeInTheDocument();
     expect(screen.getAllByRole("region", { name: /collection/i })).toHaveLength(2); // hero slider + gallery
+    expect(window.location.href).toBe(homeUrl);
   });
 
-  it("restores the category selected by browser history", () => {
+  it("selects categories from the footer without changing the homepage URL", () => {
+    const homeUrl = window.location.href;
     render(<CatalogueHome />);
-    fireEvent.click(screen.getByRole("button", { name: /^Sarees$/i }));
-    fireEvent.click(screen.getByRole("button", { name: /^Mens Wear$/i }));
 
-    window.history.replaceState({}, "", "#category/sarees");
-    fireEvent(window, new PopStateEvent("popstate"));
+    const collectionsNav = screen.getByRole("navigation", { name: "Our collections" });
+    fireEvent.click(within(collectionsNav).getByRole("link", { name: /^Mens Wear$/i }));
 
-    expect(screen.getByRole("region", { name: "Sarees collection" })).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Mens Wear collection" })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Mens Wear collection" })).toBeInTheDocument();
+    expect(window.location.href).toBe(homeUrl);
   });
 
   it("rotates through exactly five banner slides", () => {

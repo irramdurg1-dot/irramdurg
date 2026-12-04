@@ -24,7 +24,6 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useRouter } from "@tanstack/react-router";
 
 import { Button } from "@/components/ui/button";
 import { catalogueCategories, heroSlides, shopContent, type Collection } from "@/data/catalogue";
@@ -832,7 +831,7 @@ function ShowroomVisitSection() {
   );
 }
 
-function PremiumFooter() {
+function PremiumFooter({ onSelectCategory }: { onSelectCategory: (id: string) => void }) {
   return (
     <footer className="premium-footer" role="contentinfo">
       <div className="section-wrap">
@@ -888,21 +887,19 @@ function PremiumFooter() {
               <a className="footer-link" href="#about">
                 Our Story
               </a>
-              <a className="footer-link" href="#categories">
-                Sarees
-              </a>
-              <a className="footer-link" href="#categories">
-                Mens Wear
-              </a>
-              <a className="footer-link" href="#categories">
-                Woman Wear
-              </a>
-              <a className="footer-link" href="#categories">
-                Kids Wear
-              </a>
-              <a className="footer-link" href="#categories">
-                Shirting & Suiting
-              </a>
+              {catalogueCategories.map((category) => (
+                <a
+                  key={category.id}
+                  className="footer-link"
+                  href="#categories"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    onSelectCategory(category.id);
+                  }}
+                >
+                  {category.name}
+                </a>
+              ))}
               <a className="footer-link" href="#contact">
                 Visit Us
               </a>
@@ -913,7 +910,15 @@ function PremiumFooter() {
             <h3 className="footer-heading">OUR COLLECTIONS</h3>
             <nav aria-label="Our collections">
               {catalogueCategories.map((category) => (
-                <a key={category.id} className="footer-link" href={`#category/${category.id}`}>
+                <a
+                  key={category.id}
+                  className="footer-link"
+                  href="#categories"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    onSelectCategory(category.id);
+                  }}
+                >
                   {category.name}
                 </a>
               ))}
@@ -1093,25 +1098,24 @@ export const Route = createFileRoute("/")({
 });
 
 export function CatalogueHome() {
-  const router = useRouter();
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string>("sarees");
+  const [activeCategory, setActiveCategory] = useState<string>("sarees");
   const galleryRef = useRef<HTMLElement>(null);
   const topNavRef = useRef<HTMLDivElement>(null);
   const bottomNavRef = useRef<HTMLDivElement>(null);
-  const hasSelectedCategoryRef = useRef(false);
   const isInitialLoadRef = useRef(true);
 
   const selectedCategory = catalogueCategories.find(
-    (category) => category.id === selectedCategoryId,
+    (category) => category.id === activeCategory,
   );
 
   const handleSelectCategory = (id: string) => {
-    if (!catalogueCategories.some((category) => category.id === id)) return;
-    router.navigate({ to: `/category/${id}` });
+    setActiveCategory(id);
   };
 
   const handleBackHome = () => {
-    router.navigate({ to: "/" });
+    if (typeof topNavRef.current?.scrollIntoView === "function") {
+      topNavRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
 
   useEffect(() => {
@@ -1131,7 +1135,7 @@ export function CatalogueHome() {
         activeEl.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
       }
     });
-  }, [selectedCategoryId]);
+  }, [activeCategory]);
 
   return (
     <div className="site-shell" id="home">
@@ -1155,7 +1159,7 @@ export function CatalogueHome() {
         <HeroSlider />
 
         <PremiumCategorySection
-          selectedCategoryId={selectedCategoryId}
+          selectedCategoryId={activeCategory}
           onSelectCategory={handleSelectCategory}
           navRef={topNavRef}
         />
@@ -1175,7 +1179,7 @@ export function CatalogueHome() {
         <ShowroomVisitSection />
       </main>
 
-      <PremiumFooter />
+      <PremiumFooter onSelectCategory={handleSelectCategory} />
 
       <FloatingContactDock />
     </div>
