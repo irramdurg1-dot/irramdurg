@@ -32,8 +32,8 @@ export const Route = createFileRoute("/category/$categoryId")({
     ]);
 
     return {
-      title: seo.title,
       meta: [
+        { title: seo.title },
         { name: "description", content: seo.description },
         { name: "keywords", content: seo.keywords.join(", ") },
         { property: "og:title", content: seo.title },
@@ -62,8 +62,8 @@ export const Route = createFileRoute("/category/$categoryId")({
 });
 
 function CategoryPage() {
-  const { params } = Route.useParams();
-  const category = catalogueCategories.find((c) => c.id === params.categoryId);
+  const { categoryId } = Route.useParams();
+  const category = catalogueCategories.find((c) => c.id === categoryId);
   const seo = category ? getCategorySEO(category) : null;
 
   if (!category) {
